@@ -162,8 +162,8 @@ code { background: #f4e5e8; border-radius: 4px; padding: 2px 5px; }
 footer { display: flex; justify-content: space-between; align-items: center; padding: 25px 7vw; color: var(--muted); font-size: .76rem; }
 footer p { margin: 0; } footer a:hover { color: var(--berry); }
 
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .75s ease, transform .75s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal { opacity: 1; translate: 0 0; transition: opacity .75s ease, translate .75s ease; }
+.reveal.reveal-pending { opacity: 0; translate: 0 22px; }
 
 @media (max-width: 850px) {
   .hero { grid-template-columns: 1fr  .8fr; gap: 0; }
@@ -209,5 +209,131 @@ footer p { margin: 0; } footer a:hover { color: var(--berry); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal, .reveal.reveal-pending { opacity: 1; translate: none; }
+}
+
+/* Apology envelope, letter and interactive heart */
+.apology-section {
+  background: radial-gradient(ellipse at 50% 0%, #f5dce1, #fff8f6 75%);
+  text-align: center;
+}
+.apology-inner { width: min(720px, 88%); margin: auto; }
+.apology-inner h2 {
+  font-size: clamp(2.8rem, 6vw, 4.5rem);
+  margin: 15px 0;
+  letter-spacing: -.035em;
+}
+.apology-intro { max-width: 480px; margin: 20px auto 45px; color: var(--muted); }
+.envelope {
+  position: relative; display: block; width: min(260px, 100%); height: 170px;
+  margin: 35px auto 20px; background: #e9b9c1; border: 0; border-radius: 8px;
+  cursor: pointer; overflow: visible; box-shadow: var(--shadow);
+  animation: envelopeFloat 3s ease-in-out infinite;
+}
+.envelope::before {
+  content: ""; position: absolute; inset: 0;
+  background: #f6dce1; clip-path: polygon(0 0, 50% 65%, 100% 0);
+  transform-origin: top center; transition: transform .6s ease;
+  border-radius: 8px; z-index: 2;
+}
+.envelope::after {
+  content: ""; position: absolute; inset: 0;
+  background: #efc7cf; clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 8px; pointer-events: none;
+}
+.envelope-heart {
+  position: absolute; top: 76px; left: 50%; transform: translate(-50%, -50%);
+  z-index: 3; color: var(--berry); font-size: 2.5rem; transition: opacity .3s;
+}
+.envelope:hover { scale: 1.05; }
+.envelope.is-open { animation: none; }
+.envelope.is-open::before { transform: rotateX(180deg); }
+.envelope.is-open .envelope-heart { opacity: 0; }
+@keyframes envelopeFloat {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.envelope-hint { font-size: .85rem; color: var(--berry); font-style: italic; }
+.apology-letter {
+  margin: 40px auto 0; padding: 45px; text-align: left;
+  background: var(--white); border: 1px solid #efdde1; border-radius: 8px;
+  box-shadow: var(--shadow); scroll-margin-top: 24px;
+}
+.apology-letter[hidden] { display: none; }
+.apology-letter:not([hidden]) { animation: unfoldLetter .9s ease both; }
+.apology-letter h3 { color: var(--berry); font-size: 1.8rem; }
+.apology-letter p { color: var(--muted); line-height: 1.9; }
+.apology-letter .apology-love {
+  font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem;
+  font-style: italic; color: var(--berry);
+}
+.apology-letter .signature { color: var(--berry); }
+@keyframes unfoldLetter {
+  from { opacity: 0; transform: translateY(-25px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.apology-response {
+  text-align: center; padding: 40px 0 20px; margin-top: 35px;
+  border-top: 1px solid #efdde1;
+}
+.heart-container {
+  position: relative; display: flex; justify-content: center; align-items: center;
+  height: 240px; isolation: isolate;
+}
+.love-heart {
+  background: none; border: none; padding: 0; font-size: 180px; line-height: 1;
+  color: #ce8298; cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 12px 25px #d99aa866);
+  animation: heartPulse 1.8s infinite ease-in-out; transition: color .3s;
+}
+.love-heart:hover { color: #b95e7b; }
+.love-heart:focus-visible, .envelope:focus-visible { outline: 2px solid var(--berry); outline-offset: 6px; }
+@keyframes heartPulse {
+  0%,100% { transform: scale(1); }
+  15% { transform: scale(1.12); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+}
+.love-heart.popping { animation: heartPop .65s ease; }
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  25% { transform: scale(.8); }
+  55% { transform: scale(1.35) rotate(-8deg); }
+  80% { transform: scale(.95) rotate(5deg); }
+  100% { transform: scale(1); }
+}
+.mini-heart {
+  position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 2;
+  font-size: var(--heart-size); color: var(--heart-color);
+  animation: heartExplosion 1.6s ease-out forwards;
+}
+@keyframes heartExplosion {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+  35% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)))
+      rotate(var(--rotation)) scale(.8);
+  }
+}
+.apology-letter .heart-hint { color: var(--berry); font-size: .85rem; font-style: italic; }
+.heart-message {
+  font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem;
+  color: var(--berry); line-height: 1.6; min-height: 50px;
+}
+.heart-message.show { animation: messageAppear .8s ease both; }
+@keyframes messageAppear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 620px) {
+  .apology-letter { padding: 25px; }
+  .envelope { width: min(230px, 100%); height: 155px; }
+  .love-heart { font-size: 150px; }
+  .heart-container { height: 210px; }
+  .apology-response h3 { font-size: 1.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope, .love-heart, .love-heart.popping,
+  .apology-letter:not([hidden]), .heart-message.show { animation: none; }
 }
